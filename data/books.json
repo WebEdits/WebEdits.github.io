@@ -3,8 +3,8 @@
     "id": "kal-ki-baat-pancham",
     "canonical_id": "kal-ki-baat",
     "year": 2027,
-    "date": "2027-01",
-    "coming_soon": true,
+    "date": "2027-01",  
+    "coming_soon": false,
     "edition": 1,
     "edition_label": { "hi": "प्रथम संस्करण, जनवरी २०२७", "en": "1st edition, January 2027" },
     "genre": { "key": "hindi-poetics", "hi": "हिन्दी काव्य", "en": "Hindi Poetics" },
@@ -16,7 +16,7 @@
       "hi": "'कल की बात' शृङ्खलाका पाँचवाँ भाग — पञ्चम स्वर पर आधारित। जनवरी २०२७ में प्रकाश्य।",
       "en": "The fifth volume of the Kal Ki Baat series, structured around the note Pancham. Releasing in January 2027."
     },
-    "links": {}
+    "links": { "amazon_in": "https://www.amazon.in/dp/B0HW86WTQS/" }
   },
   {
     "id": "swarna-jhanak",
