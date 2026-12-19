@@ -100,6 +100,28 @@
   const t = (obj) => (obj && obj[lang]) || obj?.hi || obj?.en || '';
   const qs  = (sel, ctx=document) => ctx.querySelector(sel);
   const qsa = (sel, ctx=document) => [...ctx.querySelectorAll(sel)];
+  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const allowedRichTags = new Set(['B','BLOCKQUOTE','BR','DIV','EM','I','LI','OL','P','S','STRONG','SUB','SUP','U','UL']);
+  function safeRichText(value) {
+    const template = document.createElement('template');
+    template.innerHTML = String(value || '');
+    const clean = node => {
+      [...node.childNodes].forEach(child => {
+        if (child.nodeType === Node.ELEMENT_NODE) {
+          if (!allowedRichTags.has(child.tagName)) child.replaceWith(...child.childNodes);
+          else {
+            [...child.attributes].forEach(attribute => child.removeAttribute(attribute.name));
+            clean(child);
+          }
+        } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
+      });
+    };
+    clean(template.content);
+    return template.innerHTML;
+  }
+  const safeImagePath = value => typeof value === 'string' &&
+    /^assets\/images\/[A-Za-z0-9._/-]+$/.test(value) && !value.split('/').includes('..');
 
   // Language toggle
   qsa('.lang-toggle button').forEach(btn => {
@@ -166,15 +188,15 @@
   function renderPostBody(container, post) {
     const bodyHTML = (post.body || []).map(block => {
       if (block.type === 'paragraph') {
-        return `<p>${t(block.text)}</p>`;
+        return `<div class="post-full__text">${safeRichText(t(block.text))}</div>`;
       }
       if (block.type === 'heading') {
-        return `<h3>${t(block.text)}</h3>`;
+        return `<h3>${safeRichText(t(block.text))}</h3>`;
       }
-      if (block.type === 'image') {
+      if (block.type === 'image' && safeImagePath(block.src)) {
         return `<figure>
-          <img src="${block.src}" alt="${t(block.caption)||''}" loading="lazy">
-          ${block.caption ? `<figcaption>${t(block.caption)}</figcaption>` : ''}
+          <img src="${escapeHTML(block.src)}" alt="${escapeHTML(t(block.caption))}" loading="lazy">
+          ${block.caption ? `<figcaption>${escapeHTML(t(block.caption))}</figcaption>` : ''}
         </figure>`;
       }
       return '';
@@ -198,14 +220,14 @@
             {year:'numeric',month:'long',day:'numeric'})
         : '';
       const tags = (post.tags||[]).map(tag=>
-        `<span class="post-full__tag">${tag}</span>`).join('');
+        `<span class="post-full__tag">${escapeHTML(tag)}</span>`).join('');
       return `
-        <article class="post-full" id="${post.id}" data-post-id="${post.id}">
+        <article class="post-full" id="${escapeHTML(post.id)}" data-post-id="${escapeHTML(post.id)}">
           <p class="post-full__date">${dateStr}</p>
-          <h2 class="post-full__title">${t(post.title)}</h2>
-          ${post.image ? `<img class="post-full__cover" src="${post.image}" alt="${t(post.title)}" loading="lazy">` : ''}
+          <h2 class="post-full__title">${escapeHTML(t(post.title))}</h2>
+          ${safeImagePath(post.image) ? `<img class="post-full__cover" src="${escapeHTML(post.image)}" alt="${escapeHTML(t(post.title))}" loading="lazy">` : ''}
           <div class="post-full__body">
-            <p style="color:var(--muted);font-style:italic">${t(post.excerpt)}</p>
+            <p class="post-full__excerpt" style="color:var(--muted);font-style:italic">${escapeHTML(t(post.excerpt))}</p>
           </div>
           ${tags ? `<div class="post-full__tags">${tags}</div>` : ''}
         </article>`;
@@ -219,7 +241,10 @@
         const id = article.dataset.postId;
         if (window._postCache[id]) { renderPostBody(article, window._postCache[id]); return; }
         try {
-          const post = await fetchJSON(`data/posts/${id}.json`);
+          const metadata = posts.find(post => post.id === id);
+          if (!metadata) throw new Error(`Post index entry not found for ${id}`);
+          const body = await fetchJSON(`data/posts/${id}.json`);
+          const post = { ...body, ...metadata };
           window._postCache[id] = post;
           renderPostBody(article, post);
         } catch {

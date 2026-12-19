@@ -938,8 +938,12 @@ h1, h2, h3 { font-family: var(--serif); line-height: 1.15; }
 .post-full__title { font-family: var(--serif); font-size: clamp(1.6rem,3vw,2.2rem); line-height: 1.2; color: var(--ink); margin-bottom: 1.5rem; }
 .post-full__cover { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--radius-md); margin-bottom: 2rem; }
 .post-full__body { font-size: 1.05rem; line-height: 1.85; color: var(--ink); }
-.post-full__body p { margin-bottom: 1.25rem; }
+.post-full__body p,
+.post-full__text { margin-bottom: 1.25rem; }
 .post-full__body h3 { font-family: var(--serif); font-size: 1.35rem; margin: 2rem 0 0.75rem; }
+.post-full__body ul,
+.post-full__body ol { margin: 0 0 1.25rem 1.5rem; }
+.post-full__body blockquote { margin: 1.5rem 1.25rem; color: var(--muted); border-left: 3px solid var(--saffron); padding-left: 1rem; }
 .post-full__body figure { margin: 2rem 0; }
 .post-full__body figure img { width: 100%; border-radius: var(--radius-md); }
 .post-full__body figcaption { font-size: 0.82rem; color: var(--muted); text-align: center; margin-top: 0.5rem; font-style: italic; }

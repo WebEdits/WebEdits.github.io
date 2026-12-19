@@ -49,6 +49,7 @@ function parseDate(s) {
 
 const esc = s => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const plainText = s => String(s ?? '').replace(/<[^>]*>/g, '');
 
 const pick = (obj, lang) => (obj && typeof obj === 'object') ? (obj[lang] || obj.hi || obj.en || '') : (obj || '');
 const abs = p => /^https?:/.test(p) ? p : `${SITE}/${String(p).replace(/^\//, '')}`;
@@ -78,10 +79,11 @@ function collectItems(lang) {
 
   for (const p of load('posts.json')) {
     if (p.id === 'example-post') continue; // template placeholder, not a real post
-    const html = (p.body || []).map(b => {
-      if (b.type === 'heading') return `<h3>${esc(pick(b.text, lang))}</h3>`;
+    const body = load(`posts/${p.id}.json`).body || [];
+    const html = body.map(b => {
+      if (b.type === 'heading') return `<h3>${esc(plainText(pick(b.text, lang)))}</h3>`;
       if (b.type === 'image' && b.src) return `<p><img src="${esc(abs(b.src))}" alt="${esc(pick(b.caption, lang))}"></p>`;
-      return b.text ? `<p>${esc(pick(b.text, lang))}</p>` : '';
+      return b.text ? `<p>${esc(plainText(pick(b.text, lang)))}</p>` : '';
     }).join('');
     add('post', p.id, p.date, {
       title: pick(p.title, lang),

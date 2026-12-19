@@ -24,6 +24,11 @@ test.describe('Posts page', () => {
     expect(id).toBeTruthy();
   });
 
+  test('post body is loaded from its separate JSON file', async ({ page }) => {
+    await expect(page.locator('.post-full__body h3')).toContainText('एक उप-शीर्षक');
+    await expect(page.locator('.post-full__body')).toContainText('यह पहला अनुच्छेद है।');
+  });
+
   test('nav brand links back to index.html', async ({ page }) => {
     const href = await page.locator('.nav__brand').getAttribute('href');
     expect(href).toContain('index.html');
@@ -32,5 +37,14 @@ test.describe('Posts page', () => {
   test('language toggle works on posts page', async ({ page }) => {
     await page.locator('.nav .lang-toggle button[data-lang="en"]').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+
+  test('loaded post titles remain available when switching languages', async ({ page }) => {
+    const title = page.locator('.post-full__title');
+    await expect(title).toContainText('उदाहरण लेख');
+    await expect(page.locator('.post-full__body h3')).toContainText('एक उप-शीर्षक');
+
+    await page.locator('.nav .lang-toggle button[data-lang="en"]').click();
+    await expect(title).toContainText('Example Post');
   });
 });

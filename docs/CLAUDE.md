@@ -14,10 +14,13 @@ help maintain this website correctly without asking basic questions.
 
 ## Architecture
 
-**Static site. No build step. No npm. No framework.**
+**Static website. No site build step or frontend framework.** Node/npm scripts
+are used only for local editing, feed generation, and tests.
 
 - `index.html` — the main page (Hindi primary, English via JS toggle)
-- `posts.html` — blog post pages, reads `data/posts.json`
+- `posts.html` — blog post pages, reads the index and lazy-loads each body file
+- `admin/` — local-only WYSIWYG post editor
+- `scripts/admin-server.js` — local editor server and post/image API
 - `assets/css/style.css` — all styles, uses CSS custom properties
 - `assets/js/main.js` — all JS logic; fetches JSON, renders content, handles lang switch
 - `data/books.json` — all book data, both languages
@@ -26,7 +29,9 @@ help maintain this website correctly without asking basic questions.
 - `data/interviews.json` — interview links (Media → Interviews), flat array
 - `data/essays.json` — published essays by the author (Media → Published Essays), flat array
 - `data/talks.json` — YouTube talks / video appearances
-- `data/posts.json` — blog posts (index entry + full body, no separate per-post files)
+- `data/posts.json` — blog post index (metadata and bilingual excerpts)
+- `data/posts/{id}.json` — full body blocks for one post
+- `assets/images/posts/` — uploaded post images
 - `data/news.json` — announcements shown as a banner at top of page
 - `assets/images/covers/` — book cover images, one per book, named `{book.id}.jpg`
 - `assets/images/reviewers/` — reviewer photos referenced by `reviews.json`
@@ -127,13 +132,15 @@ Entries with a non-empty `videos[]` (each `{ youtube_id, date, title }`) render 
 embedded video cards, one per video, under a shared `seriesTitle`/`description`. Entries
 with no `videos` render as a plain text list item using `date`/`title` directly.
 
-### posts.json — array of blog posts
+### posts.json and posts/{id}.json — blog posts
 
-Fields: `id`, `date` (YYYY-MM-DD), `tags[]`, `title`, `image` (optional), `body[]`
-(array of typed blocks, e.g. `{ "type": "paragraph", "text": {...} }`), `excerpt` (optional
-— auto-derived from the first paragraph block if omitted). Read by both the homepage
-snippet (`renderPostsSnippet`, latest 3) and `posts.html` (full posts, no separate
-per-post files despite the older per-post-file comment pattern elsewhere).
+Each `posts.json` entry is a lightweight index record with `id`, `date`
+(YYYY-MM-DD), `tags[]`, bilingual `title`, optional cover `image`, and bilingual
+`excerpt`. `data/posts/{id}.json` holds the post's `body[]` array of typed
+paragraph, heading, and image blocks. Paragraph and heading text can contain
+safe inline formatting. The homepage reads the index; `posts.html` loads each
+body on demand. Use the local editor (`npm run admin`) rather than editing
+these post files by hand.
 
 ### news.json — array of announcement objects
 
@@ -188,7 +195,7 @@ Formspree relays submissions to Prachand's private email — his address is neve
 
 ## Testing
 
-Playwright is the whole test suite (no unit-test framework) — specs live in `tests/`,
+Playwright browser tests and Node's built-in test runner live in `tests/`,
 one file per site section. `playwright.config.js` boots `npx serve -l 4000` automatically
 as a `webServer` and points `baseURL` at it, so tests always run against the real static
 files, not a mock.
@@ -196,6 +203,7 @@ files, not a mock.
 ```bash
 npm install && npx playwright install --with-deps chromium   # first time only
 npm test                                                     # run everything
+npm run test:admin                                           # local editor API tests
 npx playwright test tests/books.spec.js                      # run one spec
 npm run test:ui                                               # interactive debugging
 ```
@@ -219,6 +227,9 @@ upload cover to `assets/images/covers/{id}.jpg`, then `npm test`
 **Add a published essay:** Edit `data/essays.json`, add to the flat array
 
 **Post an announcement:** Edit `data/news.json`, add object at top of array
+
+**Create/edit/delete a post:** Run `npm run admin`, then open
+`http://127.0.0.1:4173/admin/`. Save locally, preview, then commit and push.
 
 **Update bio:** Edit `data-hi` and `data-en` attributes on `.hero__bio` in `index.html`
 

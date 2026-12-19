@@ -762,13 +762,9 @@
   }
 
   // ── Posts snippet (main page — 3 latest) ─────────────────
-  // posts.json now contains the full body[] — no separate per-post files.
-  // Excerpt is derived automatically from the first paragraph block.
   function getExcerpt(post) {
     if (post.excerpt && t(post.excerpt)) return t(post.excerpt);
-    const firstPara = (post.body || []).find(b => b.type === 'paragraph');
-    const text = firstPara ? t(firstPara.text) : '';
-    return text.length > 160 ? text.slice(0, 157) + '…' : text;
+    return '';
   }
 
   function renderPostsSnippet() {
